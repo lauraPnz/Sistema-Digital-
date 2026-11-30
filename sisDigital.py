@@ -20,7 +20,7 @@ from receptor import (
     calcular_ber,
 )
 
-
+# Função principal para transmitir e receber bits através de um canal ruidoso
 def transmitir_receber(
     bits: np.ndarray,
     codificacao: str,
@@ -28,7 +28,7 @@ def transmitir_receber(
     eb_n0_db: float,
     rajada_prob: float = 0.0,
 ) -> np.ndarray:
-    # 1. Codificação de canal
+    # Codificação de canal
     if codificacao == "NRZ":
         linha_tx = codificar_nrz(bits)
         taxa_codigo = 1.0
@@ -38,7 +38,7 @@ def transmitir_receber(
     else:
         raise ValueError(f"Codificação desconhecida: {codificacao}")
 
-    # 2. Modulação digital
+    # modulação que depende do tipo de modulação escolhida
     if modulacao == "BPSK":
         sinal_tx = modular_bpsk(linha_tx)
         bits_mod = 1.0
@@ -52,11 +52,11 @@ def transmitir_receber(
     else:
         raise ValueError(f"Modulação desconhecida: {modulacao}")
 
-    # 3. Canal ruidoso
+    # canal AWGN ruidoso
     bits_efetivos = taxa_codigo * bits_mod
     sinal_rx = canal_awgn(sinal_tx, eb_n0_db, bits_efetivos, rajada_prob=rajada_prob)
 
-    # 4. Demodulação
+    # demodulação
     if modulacao == "BPSK":
         linha_rx = demodular_bpsk(sinal_rx)
     elif modulacao == "QPSK":
@@ -64,7 +64,7 @@ def transmitir_receber(
     else:
         linha_rx = demodular_16qam(sinal_rx, pad)
 
-    # 5. Decodificação de canal
+    # Decodificação de canal
     if codificacao == "NRZ":
         return decodificar_nrz(linha_rx)
     return decodificar_manchester(linha_rx)
@@ -104,7 +104,7 @@ def executar_simulacao():
     ]
 
     resultados = {}
-    plt.figure(figsize=(10, 6))
+    plt.figure(figsize=(10, 6)) # criação do gráfico
 
     for nome, cod, mod, estilo in esquemas:
         bers = [calcular_ber(bits_sim, transmitir_receber(bits_sim, cod, mod, snr))[1] for snr in snr_range]
