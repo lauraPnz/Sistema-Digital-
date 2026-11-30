@@ -37,7 +37,7 @@ O pipeline simulado é o seguinte:
 └───────────────────────────────────────────┘ └──────────┘ └──────────────────────────────────────────┘
 ```
 
-Combinações possíveis: qualquer codificação (`NRZ`, `Manchester`) com qualquer modulação (`BPSK`, `QPSK`, `16-QAM`). O script principal avalia quatro delas:
+Combinações possíveis: qualquer codificação (`NRZ`, `Manchester`) com qualquer modulação (`BPSK`, `QPSK`). O script principal avalia três delas:
 
 | Esquema | Taxa do código | Bits/símbolo | Eficiência espectral |
 | :--- | :---: | :---: | :---: |
