@@ -44,17 +44,3 @@ def modular_qpsk(simbolos_linha: np.ndarray) -> tuple[np.ndarray, int]:
     return tx, pad
 
 
-def _pam4_map(b0: np.ndarray, b1: np.ndarray) -> np.ndarray:
-    """Mapeia par (-1/+1) em níveis PAM-4 (-3, -1, +1, +3) com código de Gray."""
-    magnitude = np.where(b1 >= 0, 1.0, 3.0)
-    sinal = np.where(b0 >= 0, 1.0, -1.0)
-    return sinal * magnitude
-
-
-def modular_16qam(simbolos_linha: np.ndarray) -> tuple[np.ndarray, int]:
-    """16-QAM: 4 bits/símbolo (2 em I e 2 em Q), potência média unitária."""
-    grupos, pad = _agrupar_simbolos(simbolos_linha, 4)
-    I = _pam4_map(grupos[:, 0], grupos[:, 1])
-    Q = _pam4_map(grupos[:, 2], grupos[:, 3])
-    tx = (I + 1j * Q) / np.sqrt(20.0)
-    return tx, pad
