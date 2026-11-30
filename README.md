@@ -392,37 +392,6 @@ Crie `codificar_xxx` / `decodificar_xxx`, defina a `taxa_codigo` correspondente 
 
 ---
 
-## 10. Limitações e observações técnicas
-
-- **Somente ASCII:** `texto_para_bits` usa 8 bits por caractere (`format(ord(c), "08b")`). Caracteres com código > 255 (acentos fora de Latin-1, emojis) gerariam mais de 8 bits e quebrariam o alinhamento de bytes. No receptor, valores fora de 32–126 são exibidos como `?`. Por isso a mensagem de exemplo **não tem acentos**.
-- **Decisão rígida e coerente:** o receptor assume sincronismo de símbolo/portadora perfeito, sem filtro casado, formatação de pulso, ISI, desvanecimento ou estimação de canal. Modela-se apenas ruído gaussiano no domínio de símbolos.
-- **"Codificação de canal":** NRZ e Manchester são **códigos de linha**; não adicionam capacidade de correção de erros. O Manchester serve a sincronismo/ausência de componente DC, e seu efeito aqui é de **redução de eficiência espectral** e penalidade em Eb/N0.
-- **Normalização do 16-QAM:** a constelação é dividida por `√20`, o que resulta em potência média de 0,5 (e não 1,0, como o *docstring* sugere; a normalização exata seria `√10`). Isso **não afeta os resultados**, pois `canal_awgn` mede a potência real do sinal e `demodular_16qam` usa o mesmo fator `√20`.
-- **Convenção de desempate no Manchester:** se as duas metades do bit forem iguais após a decisão (um erro em uma delas), a diferença é 0 e o decodificador escolhe o bit `1`.
-- **Padding:** completa-se com `-1.0` quando o número de símbolos de linha não é múltiplo de 2 ou 4; o excedente é removido no receptor. Com a mensagem padrão (392 bits), nenhum dos esquemas precisa de *padding*.
-- **Resolução da BER:** com 78.400 bits, a menor BER observável é ≈ 1,3·10⁻⁵; abaixo disso a curva some do gráfico (BER medida = 0).
-- **Variância estatística:** em BER muito baixa há poucos erros contados, então as curvas ficam "ruidosas". Aumente o `np.tile` para suavizar.
-- **Aleatoriedade global:** o ruído usa o gerador global do NumPy (`np.random`); a semente é fixada apenas em `executar_simulacao()`. Ao importar as funções em outro script, defina você mesmo `np.random.seed(...)` se quiser reprodutibilidade.
-- `calcular_ber` exige vetores de mesmo tamanho (`bits_tx != bits_rx` elemento a elemento).
-
----
-
-## 11. Solução de problemas
-
-| Problema | Causa provável | Solução |
-| :--- | :--- | :--- |
-| `ModuleNotFoundError: No module named 'transmissor'` | Arquivos em pastas diferentes ou execução fora da pasta do projeto | Coloque os 4 `.py` juntos e execute dentro dessa pasta |
-| `ModuleNotFoundError: numpy` / `matplotlib` | Dependências ausentes | `pip install numpy matplotlib` |
-| `TypeError: 'type' object is not subscriptable` | Python < 3.9 | Atualize para Python 3.9+ |
-| Programa "trava" ao final | `plt.show()` aguarda fechar a janela | Feche a janela do gráfico (o PNG e a tabela já foram gerados antes) |
-| Erro de display em servidor/WSL sem interface gráfica | Backend gráfico indisponível | Execute `MPLBACKEND=Agg python sisDigital.py` (o PNG continua sendo salvo) ou remova `plt.show()` |
-| `IndexError` ao montar a tabela | `snr_tabela` contém valor fora de `snr_range` | Ajuste `snr_tabela` |
-| `ValueError: Codificação/Modulação desconhecida` | Nome digitado incorretamente na lista `esquemas` | Use exatamente `"NRZ"`, `"Manchester"`, `"BPSK"`, `"QPSK"`, `"16-QAM"` |
-| Texto recuperado com `?` | Erros de bit geraram códigos fora de 32–126 | Comportamento esperado em Eb/N0 baixo |
-| Curvas incompletas no gráfico | BER = 0 não aparece em escala log | Comportamento esperado; aumente a quantidade de bits para ver BER menores |
-
----
-
 ## Resumo rápido de uso
 
 ```bash
