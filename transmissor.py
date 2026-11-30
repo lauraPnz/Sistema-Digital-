@@ -1,9 +1,7 @@
 import numpy as np
 
 
-# =====================================================================
-# 1. CONVERSÃO ASCII -> BINÁRIO
-# =====================================================================
+# CONVERSÃO ASCII p/ BINÁRIO
 def texto_para_bits(texto: str) -> np.ndarray:
     """Converte uma string ASCII em um array NumPy de bits (0s e 1s)."""
     bits = []
@@ -11,10 +9,7 @@ def texto_para_bits(texto: str) -> np.ndarray:
         bits.extend([int(b) for b in format(ord(char), "08b")])
     return np.array(bits, dtype=int)
 
-
-# =====================================================================
-# 2. CODIFICAÇÃO DE CANAL / LINHA
-# =====================================================================
+# CODIFICAÇÃO DE CANAL / LINHA
 def codificar_nrz(bits: np.ndarray) -> np.ndarray:
     """NRZ Polar: 0 -> -1, 1 -> +1."""
     return np.where(bits == 1, 1.0, -1.0)
@@ -27,10 +22,7 @@ def codificar_manchester(bits: np.ndarray) -> np.ndarray:
     codificado[1::2] = np.where(bits == 1, -1.0, 1.0)
     return codificado
 
-
-# =====================================================================
-# 3. MODULAÇÃO DIGITAL (BPSK, QPSK, 16-QAM)
-# =====================================================================
+# MODULAÇÃO DIGITAL (BPSK, QPSK, 16-QAM)
 def _agrupar_simbolos(simbolos: np.ndarray, k: int) -> tuple[np.ndarray, int]:
     """Agrupa símbolos em blocos de tamanho k, completando com -1.0 se necessário."""
     resto = len(simbolos) % k
