@@ -1,6 +1,6 @@
 # Simulação de Sistema de Transmissão Digital (ASCII → Bits → Modulação → AWGN → Recepção)
 
-Simulador em Python (`NumPy` + `Matplotlib`) de um enlace de comunicação digital completo. O programa converte uma mensagem de texto ASCII em bits, aplica **codificação de linha** (NRZ Polar ou Manchester), **modula** o sinal (BPSK, QPSK ou 16-QAM), passa-o por um **canal ruidoso AWGN** controlado pela relação **Eb/N0 (dB)**, **demodula**, **decodifica** e reconstrói o texto, medindo a **Taxa de Erro de Bits (BER)** e comparando a **eficiência espectral** de cada esquema.
+Simulador em Python (`NumPy` + `Matplotlib`) de um enlace de comunicação digital completo. O programa converte uma mensagem de texto ASCII em bits, aplica **codificação de linha** (NRZ Polar ou Manchester), **modula** o sinal (BPSK, QPSK), passa-o por um **canal ruidoso AWGN** controlado pela relação **Eb/N0 (dB)**, **demodula**, **decodifica** e reconstrói o texto, medindo a **Taxa de Erro de Bits (BER)** e comparando a **eficiência espectral** de cada esquema.
 
 ---
 
