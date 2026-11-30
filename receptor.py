@@ -17,22 +17,6 @@ def demodular_qpsk(rx: np.ndarray, pad: int) -> np.ndarray:
     return simbolos[:-pad] if pad > 0 else simbolos
 
 
-def _pam4_demap(valores: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Demapeia valores reais PAM-4 de volta para dois símbolos (-1/+1)."""
-    b0 = np.where(valores >= 0.0, 1.0, -1.0)
-    b1 = np.where(np.abs(valores) <= 2.0, 1.0, -1.0)
-    return b0, b1
-
-
-def demodular_16qam(rx: np.ndarray, pad: int) -> np.ndarray:
-    """Demodulação 16-QAM por fatiamento de eixos I e Q."""
-    escala = np.sqrt(20.0)
-    I_rx = np.real(rx) * escala
-    Q_rx = np.imag(rx) * escala
-
-    i0, i1 = _pam4_demap(I_rx)
-    q0, q1 = _pam4_demap(Q_rx)
-
     simbolos = np.empty(len(rx) * 4, dtype=float)
     simbolos[0::4] = i0
     simbolos[1::4] = i1
