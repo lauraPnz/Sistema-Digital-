@@ -31,7 +31,7 @@ O pipeline simulado é o seguinte:
 │   │ codificar_nrz / codificar_manchester  │ │  em      │ │                               ber        │
 │   ▼                                       │ │  rajada  │ │                                          │
 │ Símbolos de linha {-1,+1}                 │ │ (opcio-  │ │                                          │
-│   │ modular_bpsk / qpsk / 16qam           │ │  nal)    │ │                                          │
+│   │ modular_bpsk / qpsk                   │ │  nal)    │ │                                          │
 │   ▼                                       │ │          │ │                                          │
 │ Símbolos complexos (I + jQ) ─────────────────►  +n  ────────► Símbolos complexos ruidosos            │
 └───────────────────────────────────────────┘ └──────────┘ └──────────────────────────────────────────┘
