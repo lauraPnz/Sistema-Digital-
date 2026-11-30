@@ -14,9 +14,6 @@ Simulador em Python (`NumPy` + `Matplotlib`) de um enlace de comunicação digit
 6. [Fundamentos teóricos aplicados](#6-fundamentos-teóricos-aplicados)
 7. [Documentação dos módulos e funções](#7-documentação-dos-módulos-e-funções)
 8. [Saídas geradas e como interpretá-las](#8-saídas-geradas-e-como-interpretá-las)
-9. [Como personalizar e estender](#9-como-personalizar-e-estender)
-10. [Limitações e observações técnicas](#10-limitações-e-observações-técnicas)
-11. [Solução de problemas](#11-solução-de-problemas)
 
 ---
 
@@ -46,7 +43,6 @@ Combinações possíveis: qualquer codificação (`NRZ`, `Manchester`) com qualq
 | :--- | :---: | :---: | :---: |
 | NRZ + BPSK | 1 | 1 | **1,0 bit/s/Hz** |
 | NRZ + QPSK | 1 | 2 | **2,0 bit/s/Hz** |
-| NRZ + 16-QAM | 1 | 4 | **4,0 bit/s/Hz** |
 | Manchester + QPSK | 1/2 | 2 | **1,0 bit/s/Hz** |
 
 ---
@@ -145,7 +141,6 @@ A função `transmitir_receber(bits, codificacao, modulacao, eb_n0_db, rajada_pr
 2. **Modulação**
    - `"BPSK"` → 1 bit/símbolo, sem *padding*.
    - `"QPSK"` → 2 bits/símbolo (retorna também `pad`).
-   - `"16-QAM"` → 4 bits/símbolo (retorna também `pad`).
 3. **Canal AWGN** — chama `canal_awgn` com `bits_efetivos = taxa_codigo × bits_por_simbolo_modulação`. Esse produto é o número de **bits de informação por símbolo transmitido**, usado para converter Eb/N0 em Es/N0.
 4. **Demodulação** — decisão rígida (limiares/quadrantes) devolvendo símbolos de linha `{-1,+1}`; o `pad` é removido.
 5. **Decodificação de linha** — `decodificar_nrz` ou `decodificar_manchester`, devolvendo bits `{0,1}`.
@@ -184,7 +179,6 @@ Todas operam sobre símbolos complexos `I + jQ`.
 
 - **BPSK:** `{-1, +1}` no eixo real.
 - **QPSK:** `(b₀ + j·b₁)/√2` — 2 bits por símbolo, um por eixo, energia por símbolo unitária.
-- **16-QAM:** cada eixo usa **PAM-4** com níveis `{-3, -1, +1, +3}` e **mapeamento de Gray** (níveis vizinhos diferem em apenas 1 bit):
 
   | b₀ | b₁ | Nível |
   | :---: | :---: | :---: |
@@ -219,8 +213,7 @@ Decisão rígida coerente (assume sincronismo e fase perfeitos):
 
 - **BPSK:** sinal da parte real.
 - **QPSK:** sinal de Re e Im (quadrante) → 2 símbolos por amostra.
-- **16-QAM:** multiplica por `√20` para voltar à escala `{-3,-1,+1,+3}` e fatia cada eixo: sinal → `b₀`; `|valor| ≤ 2` → `b₁ = +1` (nível interno), caso contrário `-1`.
-
+  
 ### 6.5. Métricas
 
 - **BER** = bits errados / bits transmitidos (`calcular_ber`).
@@ -229,7 +222,6 @@ Decisão rígida coerente (assume sincronismo e fase perfeitos):
 ### 6.6. Comportamento esperado dos resultados
 
 - **NRZ+BPSK e NRZ+QPSK praticamente coincidem** na BER (ambos seguem aproximadamente `Q(√(2·Eb/N0))`), mas o QPSK entrega o **dobro da eficiência espectral**. É o resultado clássico: QPSK equivale a dois BPSK em quadratura.
-- **16-QAM** exige Eb/N0 significativamente maior para a mesma BER (constelação mais densa → menor distância entre pontos), em troca de **4 bit/s/Hz**.
 - **Manchester + QPSK** tem BER pior que NRZ + QPSK (penalidade de energia por símbolo de canal) e eficiência de apenas 1 bit/s/Hz, mas ganha em sincronismo.
 - Em Eb/N0 altos, a BER medida cai a zero para o BPSK/QPSK/Manchester dentro do limite de 78.400 bits, e a curva é interrompida no gráfico.
 - Pequenas inversões entre curvas muito próximas (ex.: BPSK ligeiramente acima do QPSK em 8 dB) são **variações estatísticas** da simulação Monte Carlo, não diferenças reais de desempenho.
@@ -248,8 +240,6 @@ Decisão rígida coerente (assume sincronismo e fase perfeitos):
 | `_agrupar_simbolos(simbolos, k)` | símbolos, `k` | `(matriz N×k, pad)` | Agrupa em blocos de `k` com *padding* de `-1.0` |
 | `modular_bpsk(simbolos_linha)` | símbolos de linha | `complex` | Converte para tipo complexo |
 | `modular_qpsk(simbolos_linha)` | símbolos de linha | `(complex, pad)` | Constelação QPSK normalizada |
-| `_pam4_map(b0, b1)` | dois vetores `±1` | níveis PAM-4 | Mapeamento Gray |
-| `modular_16qam(simbolos_linha)` | símbolos de linha | `(complex, pad)` | 16-QAM com 2 bits em I e 2 em Q |
 
 ### 7.2. `canal.py`
 
@@ -273,8 +263,6 @@ Retorna `sinal + ruído`.
 | :--- | :--- |
 | `demodular_bpsk(rx)` | Decisão por sinal da parte real |
 | `demodular_qpsk(rx, pad)` | Decisão por quadrante; remove `pad` |
-| `_pam4_demap(valores)` | Decide dois símbolos `±1` a partir de um valor PAM-4 |
-| `demodular_16qam(rx, pad)` | Fatiamento dos eixos I e Q; remove `pad` |
 | `decodificar_nrz(sinal)` | Limiar em zero → bits 0/1 |
 | `decodificar_manchester(sinal)` | Diferença entre metades do bit |
 | `bits_para_texto(bits)` | Bits → string (8 bits/caractere; fora de 32–126 vira `?`) |
@@ -308,87 +296,6 @@ Colunas: esquema, eficiência espectral e BER nos pontos 0, 4, 8, 12 e 14 dB.
 ### 8.3. Recuperação de texto
 
 Mostra visualmente o efeito do ruído: em 0 dB o texto sai bastante corrompido; com o aumento de Eb/N0 os erros desaparecem e a mensagem é recuperada integralmente.
-
----
-
-## 9. Como personalizar e estender
-
-### 9.1. Mudar a mensagem
-
-Em `executar_simulacao()`, edite:
-
-```python
-mensagem = "Seu texto aqui"
-```
-
-Use apenas caracteres ASCII (códigos 0–127).
-
-### 9.2. Alterar a faixa de Eb/N0 ou a precisão
-
-```python
-bits_sim = np.tile(bits_msg, 200)     # mais repetições = BER mais precisa (e mais lento)
-snr_range = np.arange(0, 15, 1)       # início, fim (exclusivo), passo
-snr_tabela = [0, 4, 8, 12, 14]        # deve conter apenas valores presentes em snr_range
-```
-
-> Os valores de `snr_tabela` precisam existir em `snr_range`, senão ocorre `IndexError` na montagem da tabela.
-
-### 9.3. Escolher outros esquemas
-
-Edite a lista `esquemas` (nome, codificação, modulação, estilo de linha do Matplotlib):
-
-```python
-esquemas = [
-    ("NRZ + BPSK",        "NRZ",        "BPSK",   "o-"),
-    ("Manchester + BPSK", "Manchester", "BPSK",   "x-"),
-    ("Manchester + 16-QAM", "Manchester", "16-QAM", "v--"),
-]
-```
-
-Codificações válidas: `"NRZ"`, `"Manchester"`. Modulações válidas: `"BPSK"`, `"QPSK"`, `"16-QAM"`.
-
-### 9.4. Usar ruído em rajada
-
-O módulo `canal.py` e `transmitir_receber` já suportam o recurso, mas o script principal não o ativa. Exemplo de uso:
-
-```python
-from sisDigital import transmitir_receber
-from transmissor import texto_para_bits
-from receptor import calcular_ber, bits_para_texto
-
-bits = texto_para_bits("Teste de rajada")
-rx = transmitir_receber(bits, "NRZ", "QPSK", eb_n0_db=8, rajada_prob=0.05)
-print(calcular_ber(bits, rx), bits_para_texto(rx))
-```
-
-Para ajustar o ganho da rajada, passe `rajada_ganho` diretamente em `canal_awgn` (ou exponha o parâmetro em `transmitir_receber`).
-
-### 9.5. Usar os módulos de forma independente
-
-```python
-import numpy as np
-from transmissor import texto_para_bits, codificar_manchester, modular_qpsk
-from canal import canal_awgn
-from receptor import demodular_qpsk, decodificar_manchester, bits_para_texto
-
-bits = texto_para_bits("Oi")
-linha = codificar_manchester(bits)
-tx, pad = modular_qpsk(linha)
-rx = canal_awgn(tx, eb_n0_db=10, bits_por_simbolo_canal=0.5 * 2)
-bits_rx = decodificar_manchester(demodular_qpsk(rx, pad))
-print(bits_para_texto(bits_rx))
-```
-
-### 9.6. Adicionar uma nova modulação (ex.: 8-PSK, 64-QAM)
-
-1. Em `transmissor.py`: crie `modular_xxx` retornando `(simbolos_complexos, pad)`.
-2. Em `receptor.py`: crie `demodular_xxx(rx, pad)` que devolva símbolos de linha `±1` na mesma ordem.
-3. Em `sisDigital.py`: adicione o ramo em `transmitir_receber` (modulação, `bits_mod`, demodulação) e a entrada em `eficiencia_espectral_teorica`.
-4. Inclua o esquema na lista `esquemas`.
-
-### 9.7. Adicionar uma nova codificação de linha
-
-Crie `codificar_xxx` / `decodificar_xxx`, defina a `taxa_codigo` correspondente em `transmitir_receber` e em `eficiencia_espectral_teorica`.
 
 ---
 
