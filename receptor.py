@@ -1,9 +1,9 @@
 import numpy as np
 
 
-# =====================================================================
+
 # 1. DEMODULAÇÃO DIGITAL (BPSK, QPSK, 16-QAM)
-# =====================================================================
+
 def demodular_bpsk(rx: np.ndarray) -> np.ndarray:
     """Demodulação BPSK coerente."""
     return np.where(np.real(rx) >= 0, 1.0, -1.0)
@@ -41,9 +41,8 @@ def demodular_16qam(rx: np.ndarray, pad: int) -> np.ndarray:
     return simbolos[:-pad] if pad > 0 else simbolos
 
 
-# =====================================================================
+
 # 2. DECODIFICAÇÃO DE CANAL / LINHA
-# =====================================================================
 def decodificar_nrz(sinal: np.ndarray) -> np.ndarray:
     """Decodificador NRZ Polar por limiar zero."""
     return np.where(sinal >= 0, 1, 0)
@@ -55,9 +54,8 @@ def decodificar_manchester(sinal: np.ndarray) -> np.ndarray:
     return np.where((pares[:, 0] - pares[:, 1]) >= 0, 1, 0)
 
 
-# =====================================================================
+
 # 3. CONVERSÃO BINÁRIO -> ASCII E CÁLCULO DE BER
-# =====================================================================
 def bits_para_texto(bits: np.ndarray) -> str:
     """Converte um array de bits de volta para string ASCII."""
     n_bytes = len(bits) // 8
