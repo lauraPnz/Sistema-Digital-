@@ -7,13 +7,11 @@ from transmissor import (
     codificar_manchester,
     modular_bpsk,
     modular_qpsk,
-    modular_16qam,
 )
 from canal import canal_awgn
 from receptor import (
     demodular_bpsk,
     demodular_qpsk,
-    demodular_16qam,
     decodificar_nrz,
     decodificar_manchester,
     bits_para_texto,
@@ -28,7 +26,7 @@ def transmitir_receber(
     eb_n0_db: float,
     rajada_prob: float = 0.0,
 ) -> np.ndarray:
-    # Codificação de canal
+    # 1. Codificação de canal
     if codificacao == "NRZ":
         linha_tx = codificar_nrz(bits)
         taxa_codigo = 1.0
@@ -46,9 +44,6 @@ def transmitir_receber(
     elif modulacao == "QPSK":
         sinal_tx, pad = modular_qpsk(linha_tx)
         bits_mod = 2.0
-    elif modulacao == "16-QAM":
-        sinal_tx, pad = modular_16qam(linha_tx)
-        bits_mod = 4.0
     else:
         raise ValueError(f"Modulação desconhecida: {modulacao}")
 
@@ -59,10 +54,8 @@ def transmitir_receber(
     # demodulação
     if modulacao == "BPSK":
         linha_rx = demodular_bpsk(sinal_rx)
-    elif modulacao == "QPSK":
-        linha_rx = demodular_qpsk(sinal_rx, pad)
     else:
-        linha_rx = demodular_16qam(sinal_rx, pad)
+        linha_rx = demodular_qpsk(sinal_rx, pad)
 
     # Decodificação de canal
     if codificacao == "NRZ":
@@ -70,16 +63,16 @@ def transmitir_receber(
     return decodificar_manchester(linha_rx)
 
 
-def eficiencia_espectral_teorica(codificacao: str, modulacao: str) -> float:
+def eficiencia_espectral_teorica(codificacao: str, modulacao: str) -> float: # função para calcular a eficiência espectral teórica
     taxa_codigo = 1.0 if codificacao == "NRZ" else 0.5
-    bits_mod = {"BPSK": 1.0, "QPSK": 2.0, "16-QAM": 4.0}[modulacao]
+    bits_mod = {"BPSK": 1.0, "QPSK": 2.0}[modulacao]
     return taxa_codigo * bits_mod
 
 
 def executar_simulacao():
     np.random.seed(42)
 
-    mensagem = "Redes de Computadores 2026 - Transmissao Digital!"
+    mensagem = "Redes de Computadores 2026 - Transmissao Digital!" #mensagem de teste
     bits_msg = texto_para_bits(mensagem)
     print(f"Mensagem ASCII : {mensagem}")
     print(f"Tamanho (bits) : {len(bits_msg)} bits\n")
@@ -99,7 +92,6 @@ def executar_simulacao():
     esquemas = [
         ("NRZ + BPSK", "NRZ", "BPSK", "o-"),
         ("NRZ + QPSK", "NRZ", "QPSK", "s--"),
-        ("NRZ + 16-QAM", "NRZ", "16-QAM", "d-."),
         ("Manchester + QPSK", "Manchester", "QPSK", "^:"),
     ]
 
