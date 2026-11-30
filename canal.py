@@ -1,7 +1,7 @@
 import numpy as np
 
 
-def canal_awgn(
+def canal_awgn(  # função para adicionar ruído AWGN parametrizado por Eb/N0 (dB) e ruído em rajada opcional
     sinal: np.ndarray,
     eb_n0_db: float,
     bits_por_simbolo_canal: float,
