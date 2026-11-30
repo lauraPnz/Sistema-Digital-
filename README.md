@@ -287,8 +287,7 @@ Retorna `sinal + ruído`.
 - **Eixo X:** Eb/N0 em dB. **Eixo Y:** BER em escala logarítmica.
 - **Legenda:** cada esquema com sua eficiência espectral.
 - Curvas **mais abaixo/à esquerda** = melhor desempenho de erro; a **eficiência espectral** mostra o que se "paga" por isso.
-- O gráfico evidencia o compromisso fundamental: **QPSK dobra a taxa do BPSK sem custo em Eb/N0**, enquanto o **16-QAM** quadruplica a taxa ao custo de vários dB.
-
+- O gráfico evidencia o compromisso fundamental: **QPSK dobra a taxa do BPSK sem custo em Eb/N0**.
 ### 8.2. Tabela no terminal
 
 Colunas: esquema, eficiência espectral e BER nos pontos 0, 4, 8, 12 e 14 dB.
@@ -306,4 +305,3 @@ pip install numpy matplotlib
 python sisDigital.py
 ```
 
-Resultado: mensagem recuperada no terminal para vários níveis de ruído, tabela de BER por esquema e o gráfico `grafico_ber_snr.png` comparando **BPSK, QPSK, 16-QAM e Manchester+QPSK** em canal AWGN.
